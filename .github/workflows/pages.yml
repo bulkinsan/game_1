@@ -1,0 +1,45 @@
+name: Deploy Automaton Arena to GitHub Pages
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare static game
+        run: |
+          mkdir -p pages/img
+          for script in game.js front-menu.js player-animation.js upgrades.js worm-animation.js; do
+            node --check "$script"
+          done
+          cp index.html front-menu.css front-menu.js game.js player-animation.js upgrades.js worm-animation.js pages/
+          cp img/dust-desert.png img/player.png img/worm-head.png pages/img/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: pages
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
