@@ -4,16 +4,52 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Automaton Arena</title>
-    <style>
-        * { margin: 0; padding: 0; }
-        html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
-        #game { width: 100%; height: 100%; position: relative; overflow: hidden; }
-        canvas { display: block; touch-action: none; }
-    </style>
+    <link rel="stylesheet" href="front-menu.css">
 </head>
 <body>
     <div id="game"></div>
+    <main id="main-menu">
+        <section class="start-pane" aria-label="Главное меню">
+            <h1>Automaton<br> Arena<span>.</span></h1>
+            <nav aria-label="Главное меню">
+                <button class="primary" id="start" disabled>Старт</button>
+                <button id="about">Об авторе</button>
+            </nav>
+        </section>
+        <section class="workshop" aria-labelledby="constructor-title">
+            <h2 id="constructor-title">Конструктор автоматона</h2>
+            <div class="preview">
+                <canvas width="400" height="400" id="portrait" aria-label="Внешний вид сборки"></canvas>
+                <div id="build-stats"></div>
+            </div>
+            <form id="constructor">
+                <fieldset><legend>Цвет</legend><div class="options" data-options="color"></div></fieldset>
+                <fieldset><legend>Тело</legend><div class="options" data-options="body"></div></fieldset>
+                <fieldset><legend>Ноги</legend><div class="options" data-options="legs"></div></fieldset>
+                <fieldset><legend>Рука</legend><div class="options" data-options="arm"></div></fieldset>
+            </form>
+            <p id="build-status">Если ничего не менять, стартовая сборка будет случайной.</p>
+        </section>
+    </main>
+    <button id="pause-button" aria-label="Пауза" title="Пауза (Esc или P)" hidden>Ⅱ</button>
+    <div id="pause-menu" class="modal" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+        <section aria-labelledby="pause-title">
+            <h2 id="pause-title">Пауза</h2>
+            <button class="primary" id="resume">Продолжить</button>
+            <button id="restart">Заново</button>
+            <button id="back-menu">Меню</button>
+        </section>
+    </div>
+    <dialog id="author" aria-labelledby="author-title">
+        <h2 id="author-title">Об авторе</h2>
+        <p>Automaton Arena — авторский проект о модульных роботах, которые сражаются на арене и меняют детали прямо в бою.</p>
+        <button id="close-author">Назад</button>
+    </dialog>
     <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+    <script src="player-animation.js"></script>
+    <script src="worm-animation.js"></script>
+    <script src="upgrades.js"></script>
+    <script src="front-menu.js"></script>
     <script src="game.js"></script>
 </body>
 </html>

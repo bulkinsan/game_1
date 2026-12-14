@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Червь · Automaton Arena</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #171411; color: #f7ebdc; font: 16px system-ui, sans-serif; }
+        main { width: min(1120px, calc(100% - 40px)); margin: 6vh auto; }
+        header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
+        h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 0; }
+        p { color: #d3bda5; line-height: 1.5; margin: 5px 0 0; }
+        nav { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+        button, a { color: #f9e6d1; background: #30241b; font: inherit; border: 1px solid #6f4a31; border-radius: 6px; padding: 9px 13px; }
+        button { cursor: pointer; }
+        button:hover, a:hover { background: #493121; }
+        :focus-visible { outline: 2px solid #ffbd7d; outline-offset: 3px; }
+        .variants { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 16px; }
+        article { overflow: hidden; border: 1px solid #60402d; border-radius: 10px; background: #241a15; }
+        canvas { display: block; width: 100%; aspect-ratio: 7 / 5; background: url('img/dust-desert.png') center / 637px 474px; }
+        .description { padding: 15px 17px 18px; }
+        h2 { font-size: 1.2rem; margin: 0; }
+    </style>
+</head>
+<body>
+    <main>
+        <header>
+            <div>
+                <h1>Червь</h1>
+                <p>Три варианта выхода из песка</p>
+            </div>
+            <nav aria-label="Управление просмотром">
+                <button id="restart" type="button">Сначала</button>
+                <button id="pause" type="button">Пауза</button>
+                <a href="./">В игру</a>
+            </nav>
+        </header>
+        <div class="variants">
+            <article>
+                <canvas width="336" height="240" data-animation="wave" aria-label="Волна">Вариант «Волна»</canvas>
+                <div class="description"><h2>Волна</h2><p>Плавный подъём и мерное покачивание. Этот вариант работает в игре.</p></div>
+            </article>
+            <article>
+                <canvas width="336" height="240" data-animation="burst" aria-label="Рывок">Вариант «Рывок»</canvas>
+                <div class="description"><h2>Рывок</h2><p>Резкий выход, широкий выброс песка и частые покачивания.</p></div>
+            </article>
+            <article>
+                <canvas width="336" height="240" data-animation="slow" aria-label="Подъём">Вариант «Подъём»</canvas>
+                <div class="description"><h2>Подъём</h2><p>Долгое бурление, постепенный выход и лёгкое покачивание.</p></div>
+            </article>
+        </div>
+    </main>
+    <script src="worm-animation.js"></script>
+    <script>
+        const head = new Image();
+        const tile = document.createElement('canvas');
+        tile.width = WORM_CANVAS.width;
+        tile.height = WORM_CANVAS.height;
+        const tileContext = tile.getContext('2d');
+        const views = Array.from(document.querySelectorAll('canvas[data-animation]'), canvas => ({
+            context: canvas.getContext('2d'),
+            animation: WORM_ANIMATIONS[canvas.dataset.animation]
+        }));
+        const pause = document.querySelector('#pause');
+        let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let elapsed = playing ? 0 : 2400;
+        let lastFrame;
+        pause.textContent = playing ? 'Пауза' : 'Продолжить';
+        pause.addEventListener('click', () => {
+            playing = !playing;
+            pause.textContent = playing ? 'Пауза' : 'Продолжить';
+        });
+        document.querySelector('#restart').addEventListener('click', () => {
+            elapsed = 0;
+            playing = true;
+            pause.textContent = 'Пауза';
+        });
+        function render(time) {
+            if (playing && lastFrame !== undefined) elapsed += Math.min(50, time - lastFrame);
+            lastFrame = time;
+            for (const { context, animation } of views) {
+                const pose = wormPose(elapsed, animation);
+                paintWorm(tileContext, head, elapsed, pose);
+                const { width, height } = context.canvas;
+                context.clearRect(0, 0, width, height);
+                context.drawImage(tile, (width - tile.width) / 2, 48);
+            }
+            requestAnimationFrame(render);
+        }
+        head.addEventListener('load', () => requestAnimationFrame(render), { once: true });
+        head.src = 'img/worm-head.png';
+    </script>
+</body>
+</html>
