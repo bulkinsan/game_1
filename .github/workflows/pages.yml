@@ -16,7 +16,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - name: Prepare static game
         run: |
           mkdir -p pages/img
@@ -25,7 +27,7 @@ jobs:
           done
           cp index.html front-menu.css front-menu.js game.js player-animation.js upgrades.js worm-animation.js pages/
           cp img/dust-desert.png img/player.png img/worm-head.png pages/img/
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: pages
 
@@ -42,4 +44,4 @@ jobs:
     steps:
       - name: Publish to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
